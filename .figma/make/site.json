@@ -1,6 +1,9 @@
 {
   "title": "GerdMobileApps",
   "description": "GerdMobile is a user-friendly health app designed for individuals managing GERD, offering easy access to dietary tips, symptom tracking, and personalized advice.",
+  "icons": {
+    "icon": "https://img.freepik.com/vektor-premium/logo-lambung-yang-disertai-dengan-konsep-daun_11481-1295.jpg"
+  },
   "robots": {
     "index": false
   },

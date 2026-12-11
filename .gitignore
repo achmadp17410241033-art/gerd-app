@@ -1,15 +1,16 @@
 # Dependencies
-node_modules
+node_modules/
 
 # Logs
-pnpm-debug.log*
-npm-debug.log*
-yarn-debug.log*
+logs/
+*.log
+*-debug.log*
 yarn-error.log*
 
 # Build outputs
-dist
-dist-ssr
+dist/
+dist-ssr/
+build/
 
 # Editor directories and files
 .vscode/
@@ -20,14 +21,13 @@ dist-ssr
 *.sln
 
 # Local environment variables
-.env
-.env.local
-.env.*.local
+.env*
+!.env.example
 
-# Vite dev server temp files
+# Vite & cache temp files
 .vite/
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
+.cache/
+vite.config.*.timestamp-*
 
 # TypeScript temp files
 *.tsbuildinfo
@@ -37,17 +37,9 @@ Thumbs.db
 .DS_Store
 
 # Testing
-coverage
+coverage/
 
-node_modules/
-dist/
-build/
-.cache/
-.env*
-vite.config.*.timestamp-*
-*-debug.log*
-logs/
-*.log
+# Misc / Tooling
 .claude-replay.*
 .tmp-*
 /.figma/design-context/

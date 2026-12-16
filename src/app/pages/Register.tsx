@@ -32,7 +32,7 @@ export function Register() {
     setFormData({ ...formData, medicalHistory: history });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -53,7 +53,7 @@ export function Register() {
     }
 
     // Register user
-    const success = register({
+    const result = await register({
       name: formData.name,
       email: formData.email,
       phone: formData.phone,
@@ -63,11 +63,15 @@ export function Register() {
       password: formData.password,
     });
 
-    if (success) {
-      alert("Pendaftaran berhasil! Silakan login.");
+    if (result.success) {
+      if (result.requiresEmailConfirmation) {
+        alert("Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi sebelum login.");
+      } else {
+        alert("Pendaftaran berhasil! Silakan login.");
+      }
       navigate("/login");
     } else {
-      setError("Email atau nomor HP sudah terdaftar");
+      setError(result.error || "Email atau nomor HP sudah terdaftar");
     }
   };
 

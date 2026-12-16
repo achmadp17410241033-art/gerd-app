@@ -14,7 +14,7 @@ export function ChangePassword() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -35,14 +35,14 @@ export function ChangePassword() {
     }
 
     // Update password
-    const result = updatePassword(formData.oldPassword, formData.newPassword);
-    if (result) {
+    const result = await updatePassword(formData.oldPassword, formData.newPassword);
+    if (result.success) {
       setSuccess(true);
       setTimeout(() => {
         navigate("/profile");
       }, 2000);
     } else {
-      setError("Password lama tidak sesuai");
+      setError(result.error || "Password lama tidak sesuai");
     }
   };
 

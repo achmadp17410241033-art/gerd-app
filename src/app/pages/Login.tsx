@@ -11,6 +11,7 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   // JKN Modal state
   const [showJKNModal, setShowJKNModal] = useState(false);
@@ -27,23 +28,29 @@ export function Login() {
     }
   }, [savedCredentials]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setError("");
+    setIsLoading(true);
 
-    const success = login(email, password, rememberMe);
-    if (success) {
-      navigate("/");
-    } else {
-      setError("Email/No. HP atau password salah");
+    try {
+      const result = await login(email, password, rememberMe);
+      if (result.success) {
+        navigate("/");
+      } else {
+        setError(result.error || "Email/No. HP atau password salah");
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
     setError("");
-    const success = loginWithGoogle();
-    if (success) {
-      navigate("/");
+    const result = await loginWithGoogle();
+    if (!result.success) {
+      setError(result.error || "Gagal login dengan Google");
     }
   };
 

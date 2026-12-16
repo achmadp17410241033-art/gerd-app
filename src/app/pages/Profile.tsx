@@ -36,8 +36,8 @@ export function Profile() {
     return null;
   }
 
-  const handleSave = () => {
-    updateProfile({
+  const handleSave = async () => {
+    await updateProfile({
       name: editedProfile.name,
       email: editedProfile.email,
       phone: editedProfile.phone,
@@ -89,10 +89,10 @@ export function Profile() {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = async () => {
         const imageUrl = reader.result as string;
         setEditedProfile({ ...editedProfile, profileImage: imageUrl });
-        updateProfile({ profileImage: imageUrl });
+        await updateProfile({ profileImage: imageUrl });
       };
       reader.readAsDataURL(file);
     }

@@ -98,7 +98,7 @@ export function Screening() {
   const isFormComplete = answeredCount === questions.length;
   const completionPercentage = Math.round((answeredCount / questions.length) * 100);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isFormComplete) return;
 
@@ -110,7 +110,7 @@ export function Screening() {
     const risk = getScreeningRisk(totalScore);
     const date = getLocalDateKey();
 
-    addScreeningResult({
+    await addScreeningResult({
       date,
       score: totalScore,
       answers: questions.map((question) => parseInt(answers[question.id])),

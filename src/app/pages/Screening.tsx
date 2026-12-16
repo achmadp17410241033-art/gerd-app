@@ -90,6 +90,8 @@ export function Screening() {
   const { addScreeningResult } = useAuth();
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const currentQuestion = questions[currentQuestionIndex];
   const CurrentQuestionIcon = currentQuestion.icon;
@@ -100,24 +102,36 @@ export function Screening() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isFormComplete) return;
+    if (!isFormComplete || isSubmitting) return;
 
-    const totalScore = questions.reduce(
-      (sum, question) => sum + parseInt(answers[question.id]),
-      0,
-    );
+    setSubmitError("");
+    setIsSubmitting(true);
 
-    const risk = getScreeningRisk(totalScore);
-    const date = getLocalDateKey();
+    try {
+      const totalScore = questions.reduce(
+        (sum, question) => sum + parseInt(answers[question.id]),
+        0,
+      );
 
-    await addScreeningResult({
-      date,
-      score: totalScore,
-      answers: questions.map((question) => parseInt(answers[question.id])),
-      risk,
-    });
+      const risk = getScreeningRisk(totalScore);
+      const date = getLocalDateKey();
 
-    navigate("/screening/result", { state: { score: totalScore, date } });
+      const result = await addScreeningResult({
+        date,
+        score: totalScore,
+        answers: questions.map((question) => parseInt(answers[question.id])),
+        risk,
+      });
+
+      if (!result.success) {
+        setSubmitError(result.error || "Gagal menyimpan hasil skrining ke database");
+        return;
+      }
+
+      navigate("/screening/result", { state: { score: totalScore, date } });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleNext = () => {
@@ -286,12 +300,18 @@ export function Screening() {
                     <ChevronRight />
                   </Button>
                 ) : (
-                  <Button type="submit" disabled={!isFormComplete}>
+                  <Button type="submit" disabled={!isFormComplete || isSubmitting}>
                     <ClipboardCheck />
-                    Lihat hasil
+                    {isSubmitting ? "Menyimpan..." : "Lihat hasil"}
                   </Button>
                 )}
               </div>
+
+              {submitError && (
+                <p className="mt-3 text-center text-xs text-destructive">
+                  {submitError}
+                </p>
+              )}
 
               {!selectedAnswer && (
                 <p className="mt-3 text-center text-xs text-muted-foreground">

@@ -91,7 +91,7 @@ interface AuthContextType {
   getTodaySymptom: () => SymptomEntry | null;
   // Screening results
   screeningResults: ScreeningResult[];
-  addScreeningResult: (result: Omit<ScreeningResult, "id" | "userId">) => Promise<void>;
+  addScreeningResult: (result: Omit<ScreeningResult, "id" | "userId">) => Promise<AuthActionResult>;
   getLatestScreening: () => ScreeningResult | null;
 }
 
@@ -524,8 +524,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // Screening functions (Supabase + local fallback for JKN)
-  const addScreeningResult = async (result: Omit<ScreeningResult, "id" | "userId">) => {
-    if (!user) return;
+  const addScreeningResult = async (
+    result: Omit<ScreeningResult, "id" | "userId">
+  ): Promise<AuthActionResult> => {
+    if (!user) {
+      return { success: false, error: "Silakan login terlebih dahulu" };
+    }
 
     if (user.id.startsWith("jkn-") || !supabase) {
       const newResult: ScreeningResult = {
@@ -538,7 +542,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.setItem("screeningResults", JSON.stringify(updatedResults));
         return updatedResults;
       });
-      return;
+      return { success: true };
     }
 
     const { data, error } = await supabase
@@ -553,10 +557,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .select("id, user_id, screening_date, score, answers, risk")
       .single();
 
-    if (!error && data) {
-      const mapped = mapScreeningRow(data as ScreeningRow);
-      setScreeningResults((currentResults) => [...currentResults, mapped]);
+    if (error || !data) {
+      return {
+        success: false,
+        error: error?.message || "Gagal menyimpan hasil skrining ke database",
+      };
     }
+
+    const mapped = mapScreeningRow(data as ScreeningRow);
+    setScreeningResults((currentResults) => [...currentResults, mapped]);
+    return { success: true };
   };
 
   const getLatestScreening = (): ScreeningResult | null => {

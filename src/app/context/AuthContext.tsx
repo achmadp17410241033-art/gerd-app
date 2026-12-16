@@ -75,7 +75,6 @@ interface AuthContextType {
   isInitialized: boolean;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<AuthActionResult>;
   loginWithGoogle: () => Promise<AuthActionResult>;
-  loginWithJKN: (nik: string, name: string) => boolean;
   register: (userData: Omit<User, "id"> & { password: string }) => Promise<AuthActionResult>;
   logout: () => Promise<void>;
   updateProfile: (updates: Partial<User>) => Promise<void>;
@@ -211,18 +210,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!isMounted) return;
       if (session?.user) {
         await loadSupabaseUserData(session.user);
-      } else {
-        const storedUser = localStorage.getItem("currentUser");
-        if (storedUser) {
-          const parsed: User = JSON.parse(storedUser);
-          if (parsed.id.startsWith("jkn-")) {
-            setUser(parsed);
-            const storedScreenings = localStorage.getItem("screeningResults");
-            if (storedScreenings) {
-              setScreeningResults(JSON.parse(storedScreenings));
-            }
-          }
-        }
       }
       if (isMounted) setIsInitialized(true);
     });
@@ -232,8 +219,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) {
         await loadSupabaseUserData(session.user);
       } else {
-        setUser((prev) => (prev?.id.startsWith("jkn-") ? prev : null));
-        setScreeningResults((prev) => (prev.some((item) => item.userId.startsWith("jkn-")) ? prev : []));
+        setUser(null);
+        setScreeningResults([]);
       }
     });
 
@@ -306,35 +293,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     return { success: true };
-  };
-
-  const loginWithJKN = (nik: string, name: string): boolean => {
-    if (!nik || nik.length < 16) return false;
-
-    const jknEmail = `jkn-${nik}@bpjs.id`;
-    const usersData = localStorage.getItem("users");
-    const users: Array<User & { password: string }> = usersData ? JSON.parse(usersData) : [];
-
-    let jknUser = users.find((u) => u.email === jknEmail);
-    if (!jknUser) {
-      jknUser = {
-        id: "jkn-" + nik,
-        name: name || "Peserta JKN",
-        email: jknEmail,
-        phone: "",
-        gender: "Laki-laki",
-        birthDate: "",
-        medicalHistory: [],
-        password: "jkn-auth",
-      };
-      users.push(jknUser);
-      localStorage.setItem("users", JSON.stringify(users));
-    }
-
-    const { password: _, ...userWithoutPassword } = jknUser;
-    setUser(userWithoutPassword);
-    localStorage.setItem("currentUser", JSON.stringify(userWithoutPassword));
-    return true;
   };
 
   const register = async (
@@ -421,7 +379,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const updatedUser = { ...user, ...updates };
     setUser(updatedUser);
 
-    if (user.id.startsWith("jkn-") || !supabase) {
+    if (!supabase) {
       localStorage.setItem("currentUser", JSON.stringify(updatedUser));
       return;
     }
@@ -523,7 +481,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return symptoms.find((s) => s.userId === user.id && s.date === today) || null;
   };
 
-  // Screening functions (Supabase + local fallback for JKN)
+  // Screening functions (Supabase)
   const addScreeningResult = async (
     result: Omit<ScreeningResult, "id" | "userId">
   ): Promise<AuthActionResult> => {
@@ -531,7 +489,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, error: "Silakan login terlebih dahulu" };
     }
 
-    if (user.id.startsWith("jkn-") || !supabase) {
+    if (!supabase) {
       const newResult: ScreeningResult = {
         ...result,
         id: Date.now().toString(),
@@ -584,7 +542,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isInitialized,
         login,
         loginWithGoogle,
-        loginWithJKN,
         register,
         savedCredentials,
         logout,

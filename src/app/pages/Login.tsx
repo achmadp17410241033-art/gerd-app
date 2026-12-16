@@ -1,23 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
-import { Mail, Lock, Eye, EyeOff, Chrome, CreditCard, X } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export function Login() {
   const navigate = useNavigate();
-  const { login, loginWithGoogle, loginWithJKN, savedCredentials } = useAuth();
+  const { login, loginWithGoogle, savedCredentials } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-
-  // JKN Modal state
-  const [showJKNModal, setShowJKNModal] = useState(false);
-  const [jknNIK, setJknNIK] = useState("");
-  const [jknName, setJknName] = useState("");
-  const [jknError, setJknError] = useState("");
 
   // Load saved credentials on mount
   useEffect(() => {
@@ -51,26 +45,6 @@ export function Login() {
     const result = await loginWithGoogle();
     if (!result.success) {
       setError(result.error || "Gagal login dengan Google");
-    }
-  };
-
-  const handleJKNSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setJknError("");
-    if (jknNIK.length !== 16) {
-      setJknError("NIK harus 16 digit");
-      return;
-    }
-    if (!jknName.trim()) {
-      setJknError("Nama lengkap harus diisi");
-      return;
-    }
-    const success = loginWithJKN(jknNIK, jknName);
-    if (success) {
-      setShowJKNModal(false);
-      navigate("/");
-    } else {
-      setJknError("NIK tidak valid atau tidak terdaftar di JKN");
     }
   };
 
@@ -182,12 +156,12 @@ export function Login() {
           </div>
 
           {/* Social Login Buttons */}
-          <div className="grid grid-cols-2 gap-3">
+          <div>
             {/* Google Login */}
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="flex items-center justify-center gap-2 py-2.5 px-4 border-2 border-gray-200 rounded-xl hover:border-[#0891b2] hover:bg-blue-50 transition-all duration-200"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 border-2 border-gray-200 rounded-xl hover:border-[#0891b2] hover:bg-blue-50 transition-all duration-200"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
@@ -207,23 +181,7 @@ export function Login() {
                   fill="#EA4335"
                 />
               </svg>
-              <span className="text-sm font-medium text-gray-700">Google</span>
-            </button>
-
-            {/* JKN / BPJS Login */}
-            <button
-              type="button"
-              onClick={() => setShowJKNModal(true)}
-              className="flex items-center justify-center gap-2 py-2.5 px-4 border-2 border-gray-200 rounded-xl hover:border-[#0891b2] hover:bg-green-50 transition-all duration-200"
-            >
-              <span className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                <img
-                  src="/mobile-jkn-logo.png"
-                  alt="Logo Mobile JKN"
-                  className="h-6 w-6 rounded-full object-contain"
-                />
-                Mobile JKN
-              </span>
+              <span className="text-sm font-medium text-gray-700">Masuk dengan Google</span>
             </button>
           </div>
 
@@ -242,76 +200,6 @@ export function Login() {
           </div>
         </div>
       </div>
-
-      {/* JKN Modal */}
-      {showJKNModal && (
-        <div
-          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-          onClick={(e) => { if (e.target === e.currentTarget) setShowJKNModal(false); }}
-        >
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                  <CreditCard className="w-4 h-4 text-[#00A651]" />
-                </div>
-                <h3 className="font-semibold text-gray-800">Login via JKN / BPJS</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowJKNModal(false)}
-                className="text-gray-400 hover:text-gray-600 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-gray-500 mb-4 bg-green-50 p-3 rounded-xl border border-green-100">
-              Masuk menggunakan NIK (Nomor Induk Kependudukan) yang terdaftar di BPJS Kesehatan.
-            </p>
-
-            {jknError && (
-              <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-xl">
-                <p className="text-xs text-red-600">{jknError}</p>
-              </div>
-            )}
-
-            <form onSubmit={handleJKNSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm text-gray-700 mb-1 font-medium">NIK (16 digit)</label>
-                <input
-                  type="tel"
-                  value={jknNIK}
-                  onChange={(e) => setJknNIK(e.target.value.replace(/\D/g, "").slice(0, 16))}
-                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0891b2] text-sm tracking-widest"
-                  placeholder="3201234567890001"
-                  required
-                />
-                <p className="text-xs text-gray-400 mt-1">{jknNIK.length}/16 digit</p>
-              </div>
-
-              <div>
-                <label className="block text-sm text-gray-700 mb-1 font-medium">Nama Lengkap (sesuai KTP)</label>
-                <input
-                  type="text"
-                  value={jknName}
-                  onChange={(e) => setJknName(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0891b2] text-sm"
-                  placeholder="Masukkan nama sesuai KTP"
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-gradient-to-r from-[#00A651] to-[#0891b2] text-white py-2.5 rounded-xl hover:shadow-lg transition-all font-medium text-sm"
-              >
-                Masuk dengan JKN
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

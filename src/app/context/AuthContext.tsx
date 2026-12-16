@@ -372,7 +372,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     if (data.user && data.session) {
-      await supabase.from("profiles").upsert(
+      const { error: profileError } = await supabase.from("profiles").upsert(
         {
           id: data.user.id,
           name: userData.name,
@@ -384,6 +384,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
         { onConflict: "id" }
       );
+
+      if (profileError) {
+        return {
+          success: false,
+          error: `Akun dibuat, tetapi gagal menyimpan profil: ${profileError.message}`,
+        };
+      }
     }
 
     const credentials = {

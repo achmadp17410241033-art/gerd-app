@@ -17,6 +17,7 @@ export function Register() {
     confirmPassword: "",
   });
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -52,26 +53,35 @@ export function Register() {
       return;
     }
 
-    // Register user
-    const result = await register({
-      name: formData.name,
-      email: formData.email,
-      phone: formData.phone,
-      gender: formData.gender as "Laki-laki" | "Perempuan",
-      birthDate: formData.birthDate,
-      medicalHistory: formData.medicalHistory,
-      password: formData.password,
-    });
+    if (isLoading) return;
+    setIsLoading(true);
 
-    if (result.success) {
-      if (result.requiresEmailConfirmation) {
-        alert("Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi sebelum login.");
+    try {
+      // Register user
+      const result = await register({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        gender: formData.gender as "Laki-laki" | "Perempuan",
+        birthDate: formData.birthDate,
+        medicalHistory: formData.medicalHistory,
+        password: formData.password,
+      });
+
+      if (result.success) {
+        if (result.requiresEmailConfirmation) {
+          alert("Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi sebelum login.");
+        } else {
+          alert("Pendaftaran berhasil! Silakan login.");
+        }
+        navigate("/login");
       } else {
-        alert("Pendaftaran berhasil! Silakan login.");
+        setError(result.error || "Email atau nomor HP sudah terdaftar");
       }
-      navigate("/login");
-    } else {
-      setError(result.error || "Email atau nomor HP sudah terdaftar");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan saat mendaftar");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -255,9 +265,10 @@ export function Register() {
             {/* Register Button */}
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-[#0891b2] to-[#10b981] text-white py-3 rounded-xl hover:shadow-lg transition-all duration-200 hover:scale-[1.02] mt-6"
+              disabled={isLoading}
+              className="w-full bg-gradient-to-r from-[#0891b2] to-[#10b981] text-white py-3 rounded-xl hover:shadow-lg transition-all duration-200 hover:scale-[1.02] mt-6 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Daftar
+              {isLoading ? "Mendaftar..." : "Daftar"}
             </button>
           </form>
 
